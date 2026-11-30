@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>MindDrop — Voice-first personal diary</title>
+  <meta name="description" content="MindDrop is a voice-first personal diary. Capture thoughts by speaking, save them by date, and revisit your memories." />
+  <meta name="theme-color" content="#b8cbbd" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;family=Kalam:wght@300;400;700&amp;family=Satisfy&amp;display=swap" rel="stylesheet">
+  <style>
+:root{--line:#d8cebd;--txt:#352f2a;--muted:#796f65;--cream:#faf6ee;--body:#52675b;--bodyShade:#415449;--glass:#dce6dc;--slot:#fffdf8;--yel:#e8d3a7;--org:#c77e67;--pink:#d7aaa1;--knob:#6b756e;--onKnob:#fff;--hTitle:#4d6255;--jAcc:#799787;--iAcc:#c78d76;--cAcc:#9d8eae;--n0:#f2e3bb;--n1:#f0d7d0;--n2:#dbe9d8;--n3:#dce6ed;--n4:#e6ddef;--noteInk:#352f2a;--rec:#b76d67;--sheet:#fffdf8;--rule:#b9c4c488;--tan:#d9c7b0}
+:root[data-theme=dark]{--line:#514e49;--txt:#f2ece2;--muted:#bdb5aa;--cream:#353b37;--body:#303f37;--bodyShade:#25332c;--glass:#394b43;--slot:#292f2b;--yel:#bba77d;--org:#ad705e;--pink:#a77974;--knob:#788b7e;--hTitle:#e2d4b9;--jAcc:#799c88;--iAcc:#ba8572;--cAcc:#a494b9;--n0:#665b40;--n1:#684b48;--n2:#415c49;--n3:#405763;--n4:#594e68;--noteInk:#f2ece2;--rec:#aa6866;--sheet:#333b36;--rule:#83988d55;--tan:#746454}
+body[data-sec=j]{--acc:var(--jAcc)}body[data-sec=i]{--acc:var(--iAcc)}body[data-sec=c]{--acc:var(--cAcc)}
+*{box-sizing:border-box}html,body{min-height:100%}
+body{margin:0;color:var(--txt);font:400 16px/1.55 "DM Sans",sans-serif;display:flex;flex-direction:column;min-height:100vh;background-color:#eee9de;background-image:linear-gradient(#8b85751a 1px,transparent 1px);background-size:100% 32px}
+:root[data-theme=dark] body{background-color:#050505;background-image:none;--txt:#fff;--muted:#d0d0d0;--noteInk:#fff;--sheet:#101010;--slot:#171717;--cream:#171717;--glass:#151515;--body:#171717;--bodyShade:#101010;--hTitle:#fff;--line:#444}
+:root:not([data-theme=dark]) body{--txt:#1748ba;--muted:#1748ba;--noteInk:#1748ba}
+:root[data-theme=dark] .card small,:root[data-theme=dark] .dow,:root[data-theme=dark] .daytitle,:root[data-theme=dark] .empty,:root[data-theme=dark] .note .acts button{color:#fff}
+:root[data-theme=dark] .chip{background:#2446c7;color:#fff}
+:root[data-theme=dark] .day.today span{color:#fff}
+button,select,textarea,input{font-family:"DM Sans",sans-serif;color:inherit}
+#txt,.card p,.note p{font-family:"Kalam",cursive;font-size:17px;line-height:1.55}
+#txt{font-size:18px}
+.pop,button{background:var(--fill,var(--cream));border:1px solid var(--line);border-radius:var(--rad,12px);box-shadow:0 2px 8px #332c2412;color:var(--txt)}
+.pop,.slotw,.frame{position:relative}.slotw{background:var(--slot);border:1px solid var(--line);border-radius:12px}.frame{height:100%;border-radius:18px}
+button{cursor:pointer;padding:5px 14px;font-weight:700;font-size:14px;transition:transform .12s,background .12s}
+button:hover:not(:disabled){transform:translateY(-2px)}button:active:not(:disabled){transform:translateY(0)}button:disabled{cursor:wait;opacity:.65}
+:focus-visible{outline:3px solid var(--org);outline-offset:3px}
+.top{display:flex;align-items:center;gap:12px;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top));background:var(--body);box-shadow:0 3px 12px #0002}
+.logo{display:flex;align-items:center;gap:8px;white-space:nowrap}.badge{width:38px;height:38px;display:grid;place-items:center;--fill:#789886;--rad:11px}
+h1,h2{font-family:"Fraunces",serif;margin:0}h1{color:#f6ead2;font-size:27px;font-weight:600;line-height:1}
+.top,.box,dialog{color:#fff}.calhead h2{color:var(--hTitle)}
+.tabs{display:flex;gap:10px;overflow-x:auto;flex:1;padding:4px 6px 8px}.tabs button{white-space:nowrap;color:#f2ece2;text-align:center;direction:ltr;font-size:14px;line-height:1.35;font-family:'DM Sans',sans-serif}.tabs button.on{--fill:var(--acc);color:#ffffff;border-color:transparent}
+main{flex:1;overflow:auto;padding:16px}.in{max-width:780px;margin:0 auto}
+.empty{text-align:center;color:var(--muted);padding:32px 12px;font-size:16px;line-height:1.7}
+.dock{padding:8px 14px calc(14px + env(safe-area-inset-bottom))}.box{max-width:780px;margin:0 auto;padding:10px 14px 12px;--fill:var(--body);--rad:18px;box-shadow:0 6px 20px #24282026;border-color:#ffffff25}
+.ctx{font-size:13px;display:flex;justify-content:space-between;gap:8px;padding:0 4px 6px;font-weight:600;color:#f4f0e8}
+.box textarea{display:block;width:100%;resize:none;max-height:150px;min-height:48px;background:transparent;color:var(--txt);border:0;padding:10px 14px;outline:0;font-size:16px;line-height:1.5}
+.bar{display:grid;grid-template-columns:1fr 156px 1fr;align-items:center;gap:10px;margin-top:10px;min-height:76px}.bar-left{grid-column:1;display:flex;align-items:center;gap:10px;min-width:0}.bar #mic{grid-column:2;grid-row:1;justify-self:center}.bar #save{grid-column:3;grid-row:1;justify-self:end}.ic{width:46px;height:46px;padding:0;font-size:21px;display:grid;place-items:center;--rad:50%}
+#attach{--fill:var(--yel)}
+.mic{width:156px;height:66px;min-width:156px;padding:0 18px;display:flex;align-items:center;justify-content:center;gap:9px;--rad:999px;border:1px solid #ffffff55;background:linear-gradient(145deg,#91aa98,#647f70);color:#fff;box-shadow:0 5px 14px #1c30264a,inset 0 1px 0 #ffffff55;font-size:14px;font-weight:700;letter-spacing:.2px;position:relative;isolation:isolate;transition:transform .18s,box-shadow .18s,background .18s}
+.mic svg{width:24px;height:24px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mic .mic-label{white-space:nowrap;font-size:15px;letter-spacing:.15px}
+.mic:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 18px #1c302655,inset 0 1px 0 #ffffff66}
+.mic:active:not(:disabled){transform:scale(.97)}
+.mic.rec{background:linear-gradient(145deg,#d58a80,#b96861);box-shadow:0 0 0 5px #d58a8030,0 7px 18px #1c30264a;animation:voiceGlow 1.6s ease-in-out infinite}
+.mic.rec .mic-label{font-size:14px}
+.mic.rec svg{animation:micBob 1s ease-in-out infinite}
+.send{--fill:var(--org);color:#fff;font-size:24px}
+@keyframes voiceGlow{50%{box-shadow:0 0 0 9px #d58a8020,0 7px 18px #1c30264a}}
+@keyframes micBob{50%{transform:scale(1.12)}}@media(max-width:620px){.bar{grid-template-columns:1fr 144px 1fr}.mic{width:144px;min-width:144px;height:62px}}
+@media(prefers-reduced-motion:reduce){.mic.rec,.mic.rec svg{animation:none}button{transition:none}button:hover{transform:none!important}}
+.chip{font-size:12px;font-weight:700;background:#f7f0e4;color:#493f35;border-radius:999px;padding:3px 10px}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}.thumb{position:relative}.thumb img,.thumb video{width:84px;height:84px;object-fit:cover;border-radius:8px;display:block}.thumb .remove{position:absolute;top:-9px;right:-9px;background:var(--pink);color:#302924;border-radius:50%;width:24px;height:24px;padding:0;line-height:20px}
+.card{padding:12px 16px 12px 26px;margin:16px 0;box-shadow:inset 5px 0 0 var(--acc),0 3px 14px #332c2410}.card small{color:var(--muted);font-size:12px}.card p{white-space:pre-wrap;margin:4px 0;overflow-wrap:anywhere;font-family:"Kalam",cursive;font-size:17px;line-height:1.55}.acts{display:flex;gap:8px;margin-top:8px}.acts button{padding:3px 12px;font-size:12px}.thumbs.big .thumb img,.thumbs.big .thumb video{width:100%;max-width:220px;height:auto;max-height:200px}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.calhead .ic{--fill:var(--cream)}.calhead h2{color:#e2d4b9;text-align:center;direction:ltr;letter-spacing:0;font-size:38px;line-height:1.2;font-family:'Satisfy',cursive;font-weight:400}
+.streak{--fill:var(--yel);display:inline-block;padding:2px 12px;font-size:12px;font-weight:700;margin-top:6px;border-radius:999px;color:#423a2f}
+.glass{--fill:var(--glass);--rad:16px;padding:12px}.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:9px}.dow{text-align:center;color:var(--hTitle);font-weight:700;font-size:13px}
+.day{aspect-ratio:1/1.18;padding:0;--rad:4px;--fill:var(--sheet);background-color:var(--fill);background-image:none;box-shadow:-4px 4px 0 var(--tan);border-width:0;border-color:#000;border-style:solid;position:relative;overflow:hidden}
+.day span{position:absolute;top:7px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:700;z-index:2;line-height:1.2;white-space:nowrap}
+.day .page-icon{position:absolute;width:42%;max-width:42px;height:auto;left:50%;top:57%;transform:translate(-50%,-50%);display:block;z-index:1;pointer-events:none}
+.day .page-icon path,.day .page-icon line{vector-effect:non-scaling-stroke}
+.day.empty-day .page-icon{opacity:.72}
+.day.has .page-icon{opacity:1}
+:root[data-theme=dark] .day .page-icon{filter:brightness(1.35)}
+.day.has span{background:linear-gradient(transparent 55%,var(--yel) 55%)}.day.today span{background:var(--org);color:#fff;border-radius:999px;padding:0 7px;left:50%;transform:translateX(-50%)}.day.sel{box-shadow:-4px 4px 0 var(--tan),0 0 0 3px var(--org)}.day:disabled{opacity:.4;cursor:default}
+.daytitle{font:600 25px "Fraunces",serif;margin:22px 0 0}
+.boardwrap{height:100%;overflow:auto;border-radius:18px;background-image:repeating-linear-gradient(to bottom,transparent 0 224px,#26382b35 224px 228px,transparent 228px 250px);background-attachment:local;background-color:var(--glass);border:1px solid var(--line)}.board{position:relative;min-width:780px}
+.note{position:absolute;width:228px;padding:0 14px 10px;color:var(--noteInk);--rad:8px}.note .h{cursor:grab;touch-action:none;padding:8px 0 2px;font-size:12px;font-weight:700;opacity:.8;user-select:none;display:flex;justify-content:space-between}.note.drag{z-index:9;cursor:grabbing;transform:rotate(2deg)}.note small{opacity:.7}.note p{white-space:pre-wrap;margin:2px 0;overflow-wrap:anywhere;font-family:"Kalam",cursive;font-size:17px;line-height:1.55}.note .acts button{color:#352f2a;--fill:#fffaf0}
+dialog{border:1px solid #ffffff30;border-radius:18px;background:var(--body);max-width:420px;width:92%;box-shadow:0 18px 50px #0005}dialog::backdrop{background:#171e19a8}
+label{display:block;margin:12px 0 4px;font-weight:700}select,input[type=text]{width:100%;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--slot);color:var(--txt)}
+@media(max-width:620px){.top{flex-wrap:wrap}.tabs{order:2;flex-basis:100%}.logo{margin-right:auto}.calhead h2{font-size:30px}.grid{gap:5px}.glass{padding:9px}}
+
+/* Personal creative diary visual refresh */
+:root{
+ --line:#d8cdbd;--txt:#40372f;--muted:#82766a;--cream:#fbf7ef;
+ --body:#687d70;--bodyShade:#53695c;--glass:#e8e0d3;--slot:#fffdf8;
+ --yel:#e9d5a9;--org:#c98270;--pink:#d9aaa0;--hTitle:#5d7062;
+ --jAcc:#789483;--iAcc:#c48672;--cAcc:#a394b3;
+ --n0:#f1e2c5;--n1:#f0d8d1;--n2:#dce8d9;--n3:#dce6eb;--n4:#e7dfef;
+ --noteInk:#44382f;--rec:#bd746b;--sheet:#fffaf1;--tan:#d7c4ad;
+}
+body{background-color:#f3eee5!important;background-image:radial-gradient(#9d8b7410 .8px,transparent .8px),linear-gradient(90deg,#e8dfd21c 1px,transparent 1px)!important;background-size:7px 7px,100% 100%!important;color:var(--txt)}
+:root:not([data-theme=dark]) body{--txt:#40372f!important;--muted:#82766a!important;--noteInk:#44382f!important}
+.top{background:linear-gradient(135deg,#718779,#5e7466)!important}
+.box{background:linear-gradient(145deg,#718779,#5c7465)!important}
+.glass{background:#e9e1d5!important;border:1px solid #d7cbbb!important;box-shadow:0 8px 22px #66554312!important}
+.calhead h2{font-family:'Satisfy','Fraunces',cursive!important;color:#667d6d!important;font-size:42px!important;font-weight:400!important;letter-spacing:.15px}
+.streak{background:#f1dfb9!important;color:#6b5840!important}
+.day{
+ --fill:#fffaf1!important;background-color:#fffaf1!important;
+ background-image:repeating-linear-gradient(to bottom,transparent 0 24px,#d9cdbb35 24px 25px)!important;
+ border:1px solid #e3d7c6!important;border-radius:5px 9px 8px 5px!important;
+ box-shadow:2px 3px 0 #d7c4ad,0 4px 10px #5c493019!important;
+ position:relative;overflow:hidden;transition:transform .16s,box-shadow .16s;
+}
+.day::before{content:"";position:absolute;top:0;right:0;width:15px;height:15px;background:linear-gradient(225deg,#e8ddcc 0 49%,#d8c8b3 50%,#fffaf1 53%);box-shadow:-1px 1px 2px #5c49301a}
+.day span{
+ position:absolute!important;top:50%!important;left:50%!important;transform:translate(-50%,-50%)!important;
+ font-family:'Fraunces',serif!important;font-size:clamp(19px,2.5vw,27px)!important;
+ line-height:1!important;font-weight:600!important;color:#5a5046!important;
+ opacity:.94!important;background:none!important;padding:0!important;z-index:2;
+}
+.day.has{background-color:#fff8ec!important}
+.day.has span{color:#9b695b!important;opacity:.98!important}
+.day.today{outline:2px solid #c98270;outline-offset:-3px}
+.day.today span{background:#c98270!important;color:#fffaf1!important;border-radius:50%!important;width:35px;height:35px;display:grid;place-items:center;opacity:1!important}
+.day.sel{box-shadow:2px 3px 0 #d7c4ad,0 0 0 3px #c98270!important;transform:translateY(-1px)}
+.day:hover:not(:disabled){transform:translateY(-2px);box-shadow:2px 5px 0 #d7c4ad,0 7px 13px #5c49301a!important}
+.daytitle{color:#65796b!important}
+#txt,.card p,.note p{font-family:'Kalam',cursive!important;color:var(--txt)}
+:root[data-theme=dark]{
+ --line:#5b625b;--txt:#eee6d9;--muted:#c2b8a9;--cream:#343b35;
+ --body:#465d50;--bodyShade:#354a3e;--glass:#343e37;--slot:#303831;
+ --yel:#8e7954;--org:#b97968;--pink:#a97870;--hTitle:#e0d4bf;
+ --jAcc:#789987;--iAcc:#b98270;--cAcc:#a394b3;
+ --n0:#514a39;--n1:#59413e;--n2:#394b3d;--n3:#394a53;--n4:#4a4156;
+ --noteInk:#eee6d9;--rec:#b97970;--sheet:#3b443d;--tan:#655849;
+}
+:root[data-theme=dark] body{background-color:#252e28!important;background-image:radial-gradient(#ffffff0a .8px,transparent .8px)!important;background-size:7px 7px!important;--txt:#eee6d9!important;--muted:#c2b8a9!important;--noteInk:#eee6d9!important;--sheet:#3b443d!important;--slot:#303831!important;--cream:#343b35!important;--glass:#343e37!important;--body:#465d50!important;--bodyShade:#354a3e!important;--line:#5b625b!important;--hTitle:#e0d4bf!important;--yel:#8e7954!important;--org:#b97968!important;--tan:#655849!important}
+:root[data-theme=dark] .calhead h2,:root[data-theme=dark] .daytitle{color:#e0d4bf!important}
+:root[data-theme=dark] .glass{background:#343e37!important;border-color:#5b625b!important}
+:root[data-theme=dark] .day,:root[data-theme=dark] .day.has{background-color:#3b443d!important;background-image:repeating-linear-gradient(to bottom,transparent 0 24px,#ffffff0c 24px 25px)!important;border-color:#596258!important}
+:root[data-theme=dark] .day::before{background:linear-gradient(225deg,#657064 0 49%,#596258 50%,#3b443d 53%)}
+:root[data-theme=dark] .day span{color:#f0e7d9!important}
+:root[data-theme=dark] .day.has span{color:#e8b4a5!important}
+:root[data-theme=dark] .day.today span{background:#b97968!important;color:#fff!important}
+
+
+/* Calendar: clean, plain square date tiles */
+.grid{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:8px!important}
+.day,.day.has,.day.empty-day{
+  aspect-ratio:1/1!important;
+  min-width:0!important;
+  padding:0!important;
+  border:1px solid #d8cdbd!important;
+  border-radius:8px!important;
+  background:#fffdf8!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  transform:none!important;
+  position:relative!important;
+  overflow:hidden!important;
+}
+.day::before,.day::after{display:none!important;content:none!important}
+.day span{
+  position:absolute!important;inset:0!important;
+  display:grid!important;place-items:center!important;
+  transform:none!important;left:0!important;top:0!important;
+  width:100%!important;height:100%!important;
+  padding:0!important;margin:0!important;
+  font-family:'Fraunces',serif!important;
+  font-size:clamp(21px,3vw,30px)!important;
+  line-height:1!important;font-weight:600!important;
+  color:#65594e!important;opacity:1!important;
+  background:none!important;border-radius:0!important;
+}
+.day.has{background:#f7f0e5!important;border-color:#cbbba6!important}
+.day.has span{color:#8f6657!important}
+.day.today{outline:2px solid #c98270!important;outline-offset:-2px!important}
+.day.today span{background:none!important;color:#a65f50!important;width:100%!important;height:100%!important;border-radius:0!important}
+.day.sel{outline:2px solid #829786!important;outline-offset:-2px!important;box-shadow:none!important}
+.day:hover:not(:disabled){transform:translateY(-1px)!important;box-shadow:0 3px 8px #5c49301a!important}
+:root[data-theme=dark] .day,:root[data-theme=dark] .day.has,:root[data-theme=dark] .day.empty-day{background:#39443c!important;background-image:none!important;border-color:#657365!important;box-shadow:none!important}
+:root[data-theme=dark] .day span{color:#f0e7d9!important}
+:root[data-theme=dark] .day.has span{color:#edb9a9!important}
+:root[data-theme=dark] .day.today span{color:#f0b5a5!important}
+
+/* MindDrop: one continuous personal diary page */
+:root:not([data-theme=dark]) body{background:#eeeaf0!important;background-image:radial-gradient(#b7a9c01a .8px,transparent .8px)!important;background-size:9px 9px!important;color:#554b59}
+:root:not([data-theme=dark]) .top{background:#b8cbbd!important;box-shadow:0 2px 10px #65566b12!important}
+:root:not([data-theme=dark]) .box{background:#b8cbbd!important;box-shadow:0 4px 18px #65566b1a!important}
+:root:not([data-theme=dark]) main{padding:22px 16px 30px!important}
+.journal-page{max-width:820px!important;min-height:calc(100vh - 230px);margin:0 auto!important;padding:30px clamp(18px,4vw,42px) 38px!important;border:1px solid #e8dfe9;border-radius:5px 5px 12px 5px;background:#fffdfb;box-shadow:0 8px 28px #5e52631a,0 1px 3px #5e52630d;position:relative;overflow:hidden}
+.journal-page:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0,transparent 39px,#b9cbd025 40px);opacity:.55}
+.journal-page>*{position:relative;z-index:1}
+.journal-page .calhead{padding-bottom:18px;margin-bottom:20px;border-bottom:1px solid #e9e1e9}
+.journal-page .calhead h2{color:#9a829d!important;font-size:clamp(34px,5vw,46px)!important}
+.journal-page .calhead .ic{background:#f5eff6!important;border:1px solid #e8dfe9!important;color:#82738a!important}
+.calendar-page-grid{padding:0;background:transparent;border:0;box-shadow:none;margin:0}
+.journal-page .grid{gap:clamp(5px,1.5vw,12px);grid-template-columns:repeat(7,minmax(0,1fr))}
+.journal-page .dow{color:#a18da5;font-size:12px;letter-spacing:.08em;padding:0 0 8px}
+.journal-page .day{aspect-ratio:1/1!important;min-width:0;padding:0!important;border:1px solid #e9e1eb!important;border-radius:9px!important;background:#fff!important;box-shadow:0 2px 5px #69566b0a!important;display:grid;place-items:center;transition:background .15s,border-color .15s,transform .15s}
+.journal-page .day:hover:not(:disabled){background:#f8f2f8!important;border-color:#d9c8dc!important;transform:translateY(-1px)}
+.journal-page .day span{position:static!important;transform:none!important;display:block;font-size:clamp(15px,2.2vw,19px)!important;font-weight:600!important;color:#665a6b!important;line-height:1!important;padding:0!important;background:none!important}
+.journal-page .day.has{background:#f8f0f4!important;border-color:#e7d4df!important}
+.journal-page .day.has span{color:#a16f83!important}
+.journal-page .day.today{outline:2px solid #d6a1aa!important;outline-offset:-3px}
+.journal-page .day.sel{background:#e9dce9!important;border-color:#c6adc9!important;box-shadow:0 0 0 2px #c6adc955!important}
+.journal-page .day.sel span{color:#624d69!important;font-weight:700!important}
+.journal-page .day:disabled{opacity:.35}
+.journal-page .daytitle{margin:28px 0 8px;padding-top:15px;border-top:1px solid #e9e1e9;color:#74647b}
+.journal-page .empty{color:#95899a}
+@media(max-width:520px){.journal-page{padding:22px 12px 28px;min-height:calc(100vh - 205px)}.journal-page .grid{gap:5px}.journal-page .dow{font-size:10px}}
+
+/* MindDrop ruled-paper calendar: seven dates across each ruled row */
+.journal-page{
+  background:#fffdfb!important;
+  border:1px solid #e8e0e7!important;
+  border-radius:4px 4px 10px 10px!important;
+  box-shadow:0 10px 30px #51465318,0 1px 3px #5146530b!important;
+  color:#514653!important;
+}
+.journal-page:before{
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 51px,#c9d7df72 52px)!important;
+  opacity:.72!important;
+}
+.journal-page .calhead{border-bottom:1px solid #e9e1e9!important}
+.journal-page .grid{
+  display:grid!important;
+  grid-template-columns:repeat(7,minmax(0,1fr))!important;
+  gap:0!important;
+  align-items:stretch!important;
+}
+.journal-page .dow{
+  min-width:0!important;
+  height:34px!important;
+  padding:0 0 8px!important;
+  display:grid!important;
+  place-items:center!important;
+  color:#a18da5!important;
+  font-size:11px!important;
+  letter-spacing:.08em!important;
+}
+.journal-page .day,
+.journal-page .day.has,
+.journal-page .day.empty-day{
+  appearance:none!important;
+  position:relative!important;
+  display:grid!important;
+  place-items:center!important;
+  width:100%!important;
+  height:54px!important;
+  min-height:54px!important;
+  aspect-ratio:auto!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-bottom:1px solid #c9d7df72!important;
+  border-radius:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  background-image:none!important;
+  transform:none!important;
+  overflow:visible!important;
+  color:#554b59!important;
+}
+.journal-page .day:before,.journal-page .day:after{display:none!important;content:none!important}
+.journal-page .day span{
+  position:static!important;
+  inset:auto!important;
+  display:grid!important;
+  place-items:center!important;
+  width:36px!important;
+  height:36px!important;
+  margin:0!important;
+  padding:0!important;
+  transform:none!important;
+  border:0!important;
+  border-radius:50%!important;
+  background:transparent!important;
+  color:#554b59!important;
+  font-family:'Fraunces',serif!important;
+  font-size:clamp(18px,2.5vw,23px)!important;
+  font-weight:600!important;
+  line-height:1!important;
+  opacity:1!important;
+}
+/* A quiet wash marks dates that already contain memories, without drawing a box. */
+.journal-page .day.has{background:linear-gradient(to bottom,transparent 0 8%,#f3eaf1 8% 92%,transparent 92%)!important}
+.journal-page .day.has span{color:#9c7188!important}
+.journal-page .day.today span{background:#dbaeb5!important;color:#fff!important}
+.journal-page .day.sel span{background:#e5d9eb!important;color:#66536f!important;font-weight:700!important}
+.journal-page .day.today.sel span{background:#c98791!important;color:#fff!important}
+.journal-page .day:hover:not(:disabled){background:linear-gradient(to bottom,transparent 0 8%,#f7f1f7 8% 92%,transparent 92%)!important;transform:none!important}
+.journal-page .day:disabled{opacity:.35!important}
+.journal-page .daytitle{border-top:1px solid #e9e1e9!important}
+
+/* Dark mode: black paper and crisp white writing */
+:root[data-theme=dark] body{
+  background:#050505!important;
+  background-image:none!important;
+  color:#f5f5f5!important;
+}
+:root[data-theme=dark] .journal-page{
+  background:#101010!important;
+  border-color:#292929!important;
+  box-shadow:0 10px 32px #0009!important;
+  color:#fff!important;
+}
+:root[data-theme=dark] .journal-page:before{
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 51px,#ffffff18 52px)!important;
+  opacity:1!important;
+}
+:root[data-theme=dark] .journal-page .calhead{border-color:#333!important}
+:root[data-theme=dark] .journal-page .calhead h2,
+:root[data-theme=dark] .journal-page .daytitle,
+:root[data-theme=dark] .journal-page .empty{color:#fff!important}
+:root[data-theme=dark] .journal-page .calhead .ic{background:#222!important;border-color:#444!important;color:#fff!important}
+:root[data-theme=dark] .journal-page .dow{color:#c9c9c9!important}
+:root[data-theme=dark] .journal-page .day,
+:root[data-theme=dark] .journal-page .day.has,
+:root[data-theme=dark] .journal-page .day.empty-day{
+  background:transparent!important;
+  border-bottom-color:#ffffff22!important;
+  color:#fff!important;
+}
+:root[data-theme=dark] .journal-page .day span{color:#fff!important}
+:root[data-theme=dark] .journal-page .day.has{background:linear-gradient(to bottom,transparent 0 8%,#29232b 8% 92%,transparent 92%)!important}
+:root[data-theme=dark] .journal-page .day.has span{color:#fff!important}
+:root[data-theme=dark] .journal-page .day.today span{background:#8d626b!important;color:#fff!important}
+:root[data-theme=dark] .journal-page .day.sel span{background:#51445b!important;color:#fff!important}
+:root[data-theme=dark] .journal-page .day.today.sel span{background:#8d626b!important;color:#fff!important}
+:root[data-theme=dark] .journal-page .day:hover:not(:disabled){background:linear-gradient(to bottom,transparent 0 8%,#242424 8% 92%,transparent 92%)!important}
+:root[data-theme=dark] .journal-page .daytitle{border-color:#333!important}
+:root[data-theme=dark] .journal-page .card{color:#fff!important}
+@media(max-width:520px){
+  .journal-page .day,.journal-page .day.has,.journal-page .day.empty-day{height:48px!important;min-height:48px!important}
+  .journal-page .day span{width:32px!important;height:32px!important;font-size:18px!important}
+}
+
+
+/* Voice-first composer: make speaking the clearest, primary action. */
+.sr-status{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.box .ctx{padding-bottom:4px;opacity:.9}
+.box .slotw{background:rgba(255,255,255,.16);border-color:#ffffff45;border-radius:14px}
+.box textarea{min-height:54px;font-size:17px;padding:13px 15px}
+.mic{background:linear-gradient(145deg,#a8c8b2,#668b76);border:1px solid #ffffff9c;box-shadow:0 7px 20px #263d3045,inset 0 2px 0 #ffffff80,0 0 0 5px #ffffff18;font-size:15px}
+.mic:before{content:"";position:absolute;inset:-6px;border:1px solid #ffffff35;border-radius:999px;pointer-events:none}
+.mic.rec{background:linear-gradient(145deg,#e49a91,#bb625e);box-shadow:0 0 0 7px #e49a9130,0 8px 22px #263d3045;animation:voiceGlow 1.5s ease-in-out infinite}
+.mic.rec:before{border-color:#f2c3bb88}
+#attach{width:42px;height:42px;font-size:20px}
+.send{width:46px;height:46px}
+@media(max-width:420px){.bar{grid-template-columns:1fr 132px 1fr;gap:6px}.mic{width:132px;min-width:132px;height:60px;padding:0 10px}.mic .mic-label{font-size:14px}}
+
+
+/* Minimal feedback appears only when the user needs it. */
+#feedback{margin:7px 4px 0;padding:7px 10px;border-radius:10px;font-size:12px;line-height:1.4;color:#fff;background:#ffffff20;border:1px solid #ffffff35}
+#feedback[hidden]{display:none}
+#feedback.error{background:#8f4f4a;border-color:#dba29a;color:#fff}
+#feedback.success{background:#476c57;border-color:#9bbca6;color:#fff}
+.mic:focus-visible{outline:3px solid #fff;outline-offset:5px}
+@media(max-width:520px){main{padding:12px}.dock{padding-left:10px;padding-right:10px}.box{padding:10px}}
+</style></head>
+ <body data-sec="j">
+  <header class="top">
+   <div class="logo">
+    <span class="badge pop"> 
+     <svg width="26" height="26" viewBox="0 0 34 34" fill="none" stroke="#fffaf0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M6 28C6 14 14 6 29 5 28 20 20 28 8 28" /><path d="M6 28 20 14M13 22h6" />
+     </svg> 
+    </span>
+    <h1 id="app-title">MindDrop</h1>
+   </div>
+   <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+   <button id="themeBtn" class="ic" aria-label="Switch light or dark mode">🌙</button> <button id="setBtn" class="ic" aria-label="Settings">⚙️</button>
+  </header>
+  <main id="main">
+   <div class="empty">Opening your journal…</div>
+  </main>
+  <footer class="dock">
+   <div class="box pop">
+    <div class="ctx">
+     <span id="ctx"></span><span id="status" class="sr-status" role="status" aria-live="polite"></span>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+    <div class="slotw">
+     <textarea id="txt" rows="1" aria-label="Journal entry" placeholder="Speak your thought… or type here"></textarea>
+    </div>
+    <div class="bar">
+     <div class="bar-left"><button class="ic" id="attach" aria-label="Add photo or video">＋</button> <input type="file" id="file" accept="image/*,video/*" multiple hidden aria-label="Choose photo or video"> <button id="cancel" hidden>Cancel edit</button></div>
+     <button class="mic" id="mic" aria-label="Start voice entry" title="Tap to speak">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"/></svg>
+      <span class="mic-label">Tap to speak</span>
+     </button>
+     <button class="ic send" id="save" aria-label="Post entry" title="Post entry">↑</button>
+    </div>
+    <div id="feedback" role="status" aria-live="polite" hidden></div>
+   </div>
+  </footer>
+  <dialog id="dlg">
+   <form method="dialog">
+    <h2 style="font:600 30px 'Fraunces',serif;margin:0">Settings</h2>
+    <label for="lang">My speaking language</label><select id="lang"></select><p style="font-size:12px;opacity:.8;margin:4px 0 12px">Choose the language you will speak. Speech recognition availability depends on your browser.</p><label for="theme">Appearance</label> <select id="theme"><option value="auto">Match my device</option><option value="light">Light</option><option value="dark">Dark</option></select> <p style="font-size:12px;opacity:.8;margin:10px 0">Your journal entries are saved in this browser on this device. They are not synced to a cloud account.</p><label for="newCat">Add a category</label>
+    <div style="display:flex;gap:10px">
+     <input type="text" id="newCat" placeholder="e.g. Travel, Work"><button type="button" id="addCat">Add</button>
+    </div>
+    <div style="text-align:right;margin-top:16px">
+     <button value="close">Done</button>
+    </div>
+   </form>
+  </dialog>
+  <script>
+const $=s=>document.querySelector(s);
+const LANGS=[["en-IN","English (India)"],["hi-IN","हिन्दी"],["mr-IN","मराठी"],["bn-IN","বাংলা"],["ta-IN","தமிழ்"],["te-IN","తెలుగు"],["gu-IN","ગુજરાતી"],["kn-IN","ಕನ್ನಡ"],["ml-IN","മലയാളം"],["pa-IN","ਪੰਜਾਬੀ"],["ur-IN","اردو"]];
+const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const lset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fmt=(k,o)=>new Date(k+'T00:00').toLocaleDateString('en-IN',o);
+let cats=ls('md_cats',[{id:'journal',name:'Journal',icon:'📓'},{id:'ideas',name:'Idea Dump',icon:'💡'}]);
+let prefs=ls('md_prefs',{lang:'en-IN',theme:'auto'});
+let cur='journal',sel=key(new Date()),mon=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+let editing=null,draft=[],entries=[],backendRecords=[],ready=false,db;
+const status=t=>$('#status').textContent=t||'';
+const feedback=(message,type='info')=>{const el=$('#feedback');if(!el)return;el.textContent=message||'';el.className=type;el.hidden=!message;};
+const persistEntries=()=>{try{localStorage.setItem('md_entries',JSON.stringify(backendRecords));return true}catch(e){status('');feedback('Browser storage is full. Export or remove some entries, then try again.','error');return false}};
+const mediaStore=()=>db.transaction('media','readwrite').objectStore('media');
+const openMedia=()=>new Promise(resolve=>{
+ try{
+  if(!('indexedDB' in window)){resolve();return}
+  const q=indexedDB.open('minddrop-media',1);
+  q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains('media'))q.result.createObjectStore('media')};
+  q.onsuccess=()=>{db=q.result;resolve()};q.onerror=()=>resolve();q.onblocked=()=>resolve();
+ }catch(e){resolve()}
+});
+const getMedia=id=>db?new Promise(r=>{const q=db.transaction('media').objectStore('media').get(id);q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])}):Promise.resolve([]);
+const putMedia=(id,media)=>db?new Promise(r=>{const q=mediaStore().put(media,id);q.onsuccess=()=>r();q.onerror=()=>r()}):Promise.resolve();
+const delMedia=id=>db?new Promise(r=>{const q=mediaStore().delete(id);q.onsuccess=()=>r();q.onerror=()=>r()}):Promise.resolve();
+const urls=new Map();const urlOf=b=>{if(!urls.has(b))urls.set(b,URL.createObjectURL(b));return urls.get(b)};
+const toEntry=r=>({id:r.entry_id,backend:r,cat:r.category,text:r.text,ts:Date.parse(r.created_at)||Date.now(),edited:r.edited_at,date:r.entry_date,x:r.position_x,y:r.position_y,color:r.note_color,media:[]});
+async function syncEntries(){
+ const next=backendRecords.map(toEntry);
+ await Promise.all(next.map(async e=>e.media=await getMedia(e.id)));
+ entries=next.sort((a,b)=>b.ts-a.ts);ready=true;render();
+}
+async function initData(){
+ status('Opening journal…');
+ try{
+  backendRecords=ls('md_entries',[]);
+  if(!Array.isArray(backendRecords))backendRecords=[];
+  await syncEntries();status('');
+ }catch(e){ready=true;render();status('Opened with local storage.');}
+}
+
+const isDark=()=>document.documentElement.dataset.theme==='dark';
+const applyTheme=()=>{document.documentElement.dataset.theme=prefs.theme==='auto'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):prefs.theme;$('#themeBtn').textContent=isDark()?'☀️':'🌙'};
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applyTheme);
+$('#themeBtn').onclick=()=>{prefs.theme=isDark()?'light':'dark';lset('md_prefs',prefs);applyTheme()};
+$('#lang').innerHTML=LANGS.map(l=>`<option value="${l[0]}">${l[1]}</option>`).join('');
+const langName=()=>(LANGS.find(l=>l[0]===prefs.lang)||LANGS[0])[1];
+$('#setBtn').onclick=()=>{$('#lang').value=prefs.lang;$('#theme').value=prefs.theme;$('#dlg').showModal()};
+$('#lang').onchange=e=>{prefs.lang=e.target.value;lset('md_prefs',prefs);ctx()};
+$('#theme').onchange=e=>{prefs.theme=e.target.value;lset('md_prefs',prefs);applyTheme()};
+$('#addCat').onclick=()=>{const n=$('#newCat').value.trim();if(!n)return;cats.push({id:'c'+Date.now(),name:n,icon:'🗂️'});lset('md_cats',cats);$('#newCat').value='';tabs()};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,live=false,starting=false,micError=false,recognitionStopResolve=null;
+const micButton=$('#mic');
+const resetMic=()=>{
+ live=false;starting=false;micButton.classList.remove('rec');
+ micButton.querySelector('.mic-label').textContent='Tap to speak';
+ micButton.setAttribute('aria-label','Start voice entry');micButton.title='Tap to speak';
+};
+const micMessage=(message,label='Try again')=>{
+ status(message);feedback(message,'error');micButton.querySelector('.mic-label').textContent=label;
+ micButton.setAttribute('aria-label',message);micButton.title=message;
+};
+const grow=()=>{const t=$('#txt');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,150)+'px'};
+$('#txt').oninput=()=>{grow();feedback('');};
+$('#txt').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#save').click()}};
+micButton.onclick=()=>{
+ feedback('');
+ if(!SR){micMessage('Voice typing is not available in this browser. Open MindDrop in the latest Chrome or Edge.','Not supported');return}
+ if(micError){micError=false;resetMic()}
+ if(live||starting){if(rec){try{rec.stop()}catch(_){resetMic()}}return}
+ try{
+  rec=new SR();rec.lang=prefs.lang||'en-IN';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+  const base=$('#txt').value.trim();let finalText='';starting=true;
+  rec.onstart=()=>{starting=false;live=true;micButton.classList.add('rec');micButton.querySelector('.mic-label').textContent='Listening…';micButton.setAttribute('aria-label','Stop voice entry');micButton.title='Tap to stop listening';status('Listening…')};
+  rec.onresult=e=>{
+   let interim='';
+   for(let i=e.resultIndex;i<e.results.length;i++){
+    const result=e.results[i];const transcript=result[0].transcript;
+    if(result.isFinal)finalText+=transcript.trim()+' ';else interim+=transcript;
+   }
+   const spoken=(finalText+interim).trim();
+   $('#txt').value=[base,spoken].filter(Boolean).join(base&&spoken?' ':'');grow();
+  };
+  rec.onerror=e=>{
+   const messages={
+    'not-allowed':'Microphone permission is blocked. Allow microphone access for this site in your browser settings.',
+    'service-not-allowed':'Your browser is blocking its speech-recognition service. Try Chrome or Edge.',
+    'audio-capture':'No microphone was found. Check your microphone connection.',
+    'network':'Speech recognition needs an internet connection. Check your connection and try again.',
+    'no-speech':'No speech was detected. Tap the microphone and try again.',
+    'aborted':'Voice capture was stopped.'
+   };
+   micError=true;resetMic();micError=true;
+   if(e.error!=='aborted')micMessage(messages[e.error]||('Voice recognition error: '+e.error),e.error==='not-allowed'?'Allow mic':e.error==='audio-capture'?'Check mic':'Try again');
+  };
+  rec.onend=()=>{
+   const wasListening=live||starting;
+   if(!micError)resetMic();
+   if(wasListening){status('Voice capture finished.');if($('#txt').value.trim())feedback('Voice captured. Review your words, then post.','success');}
+   if(recognitionStopResolve){recognitionStopResolve();recognitionStopResolve=null;}
+  };
+  rec.start();
+ }catch(error){
+  resetMic();micError=true;
+  const msg=error&&error.name==='NotAllowedError'
+   ?'Microphone permission is blocked. Allow microphone access for this site.'
+   :error&&error.name==='InvalidStateError'
+    ?'Voice recognition is already running. Tap again in a moment.'
+    :'Could not start voice recognition. Use Chrome or Edge and open the app through its HTTPS GitHub Pages link.';
+  micMessage(msg,error&&error.name==='NotAllowedError'?'Allow mic':'Try again');
+ }
+};
+$('#attach').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{for(const f of e.target.files)draft.push({type:f.type.startsWith('video')?'video':'image',blob:f,name:f.name});e.target.value='';thumbs()};
+const mediaEl=(m,ctl)=>{const el=document.createElement(m.type==='video'?'video':'img');el.src=urlOf(m.blob);el.alt=m.name;if(m.type==='video'){el.muted=!ctl;el.controls=!!ctl}return el};
+function thumbs(){const b=$('#thumbs');b.innerHTML='';draft.forEach((m,i)=>{const d=document.createElement('div');d.className='thumb';const x=document.createElement('button');x.className='remove';x.textContent='×';x.setAttribute('aria-label','Remove '+m.name);x.onclick=()=>{draft.splice(i,1);thumbs()};d.append(mediaEl(m),x);b.append(d)})}
+function ctx(){const c=cats.find(c=>c.id===cur)||cats[0];
+ $('#ctx').textContent=editing?'Editing entry':c.icon+' '+c.name+(cur==='journal'?' · '+fmt(sel,{day:'numeric',month:'short'}):'');
+ $('#txt').placeholder=cur==='journal'?'What’s on your mind today?':cur==='ideas'?'Drop an idea…':'Add to '+c.name+'…';
+ $('#cancel').hidden=!editing}
+function reset(){editing=null;draft=[];$('#txt').value='';grow();thumbs();ctx()}
+$('#cancel').onclick=reset;
+$('#save').onclick=async ev=>{
+ if(!ready){status('Wait for your journal to open');return}
+ if(live||starting){try{const ended=new Promise(resolve=>{recognitionStopResolve=resolve});rec.stop();await Promise.race([ended,new Promise(resolve=>setTimeout(resolve,1800))]);}catch(_){resetMic()}}
+ const text=$('#txt').value.trim();
+ if(!text&&!draft.length){status('');feedback('Speak or type something before posting.','error');return}
+ const old=editing&&entries.find(e=>e.id===editing);
+ if(!old&&backendRecords.length>=999){status('Journal limit reached (999 entries)');return}
+ const btn=ev.currentTarget;btn.disabled=true;
+ try{
+  const n=entries.filter(x=>x.cat==='ideas').length;
+  const id=old?old.id:'e'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
+  const record=old?{...old.backend,text,edited_at:new Date().toISOString()}:{
+   entry_id:id,category:cur,text,entry_date:cur==='journal'?sel:key(new Date()),
+   created_at:new Date().toISOString(),edited_at:'',position_x:16+(n%3)*244,
+   position_y:16+Math.floor(n/3)*250,note_color:n%5
+  };
+  if(old){backendRecords=backendRecords.map(r=>r.entry_id===id?record:r)}else{backendRecords.push(record)}
+  if(!persistEntries())return;
+  await putMedia(id,draft);await syncEntries();reset();status('');feedback('Entry saved on this device.','success');
+ }catch(e){status('');feedback('Could not confirm the save. Please refresh and check your entry before trying again.','error')}
+ finally{btn.disabled=false}
+};
+function tabs(){const t=$('#tabs');t.innerHTML='';cats.forEach(c=>{const b=document.createElement('button');b.className=''+(c.id===cur?' on':'');const span=document.createElement('span');span.textContent=c.icon+' '+c.name;b.append(span);b.onclick=()=>{cur=c.id;reset();tabs();render()};t.append(b)})}
+function card(e,note){const a=document.createElement('div');a.className=note?'note pop card':'card pop card';
+ const t=new Date(e.ts).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})+(e.edited?' · edited':'');
+ a.innerHTML=(note?'<div class="h"><span>✎ drag me</span><span></span></div>':`<small>${t}</small>`)+
+ '<p></p><div class="thumbs big"></div><div class="acts"><button data-a="e">Edit</button><button data-a="d">Delete</button></div>';
+ if(note)a.querySelector('.h span:last-child').textContent=new Date(e.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+ a.querySelector('p').textContent=e.text;
+ (e.media||[]).forEach(m=>{const w=document.createElement('div');w.className='thumb';w.append(mediaEl(m,true));a.querySelector('.thumbs').append(w)});
+ a.querySelector('[data-a=e]').onclick=()=>{editing=e.id;$('#txt').value=e.text;draft=[...(e.media||[])];grow();thumbs();ctx();$('#txt').focus()};
+ const delBtn=a.querySelector('[data-a=d]');let confirming=false;
+ delBtn.onclick=async ev=>{
+  if(!confirming){confirming=true;delBtn.textContent='Confirm delete';const cancel=document.createElement('button');cancel.className='';cancel.textContent='Cancel';cancel.onclick=()=>{confirming=false;delBtn.textContent='Delete';cancel.remove()};delBtn.after(cancel);return}
+  const btn=ev.currentTarget;btn.disabled=true;
+  try{backendRecords=backendRecords.filter(r=>r.entry_id!==e.id);if(!persistEntries())return;
+   await delMedia(e.id);await syncEntries();status('Entry deleted');if(editing===e.id)reset()
+  }catch(err){status('Could not delete this entry.')}
+  finally{btn.disabled=false}
+ };
+ return a}
+function render(){if(!ready)return;const M=$('#main');M.innerHTML='';M.style.padding='16px';M.style.overflow='auto';document.body.dataset.sec=cur==='journal'?'j':cur==='ideas'?'i':'c';ctx();if(cur==='journal')return journal(M);if(cur==='ideas')return board(M);feed(M)}
+function feed(M){const w=document.createElement('div');w.className='in';const l=entries.filter(e=>e.cat===cur);
+ if(!l.length)w.innerHTML='<div class="empty">Nothing here yet.<br>Tap the microphone below to capture your first thought.</div>'; 
+ l.forEach(e=>w.append(card(e)));M.append(w)}
+function journal(M){const w=document.createElement('div');w.className='in journal-page';
+ const y=mon.getFullYear(),m=mon.getMonth(),by={};
+ entries.filter(e=>e.cat==='journal').forEach(e=>(by[e.date]=by[e.date]||[]).push(e));
+ let s=0,d=new Date();if(!by[key(d)])d.setDate(d.getDate()-1);while(by[key(d)]){s++;d.setDate(d.getDate()-1)}
+ const h=document.createElement('div');h.className='calhead';
+ h.innerHTML=`<button class="ic" aria-label="Previous month">‹</button><div style="text-align:center"><h2>${mon.toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</h2>${s?`<span class="streak pop">🔥 ${s}-day streak</span>`:''}</div><button class="ic" aria-label="Next month">›</button>`;
+ h.children[0].onclick=()=>{mon=new Date(y,m-1,1);render()};h.children[2].onclick=()=>{mon=new Date(y,m+1,1);render()};
+ const g=document.createElement('div');g.className='grid';
+ ['S','M','T','W','T','F','S'].forEach(x=>g.insertAdjacentHTML('beforeend',`<div class="dow">${x}</div>`));
+ for(let i=0;i<new Date(y,m,1).getDay();i++)g.append(document.createElement('div'));
+ const today=key(new Date());
+ for(let n=1;n<=new Date(y,m+1,0).getDate();n++){const k=key(new Date(y,m,n)),es=by[k]||[];const b=document.createElement('button');b.className='day '+(es.length?'has':'empty-day');b.innerHTML=`<span>${n}</span>`;
+  b.setAttribute('aria-label',fmt(k,{day:'numeric',month:'long'})+(es.length?', '+es.length+' entries':', empty'));
+  if(k===today)b.classList.add('today');if(k===sel)b.classList.add('sel');if(k>today)b.disabled=true;
+  b.onclick=()=>{sel=k;render()};g.append(b)}
+ const gl=document.createElement('div');gl.className='calendar-page-grid';gl.append(g);w.append(h,gl);
+ const t=document.createElement('h3');t.className='daytitle';t.textContent=fmt(sel,{weekday:'long',day:'numeric',month:'long'});w.append(t);
+ const l=by[sel]||[];if(!l.length)w.insertAdjacentHTML('beforeend','<div class="empty">No memories on this day.<br>Tap the microphone below to add one.</div>');
+ l.forEach(e=>w.append(card(e)));M.append(w)}
+function board(M){M.style.padding='12px';M.style.overflow='hidden';const l=entries.filter(e=>e.cat==='ideas');
+ const wrap=document.createElement('div');wrap.className='boardwrap';const b=document.createElement('div');b.className='board';
+ b.style.height=Math.max(520,...l.map(e=>(e.y||0)+(e.media&&e.media.length?360:220)))+'px';
+ if(!l.length)b.innerHTML='<div class="empty">Your idea board is empty.<br>Speak an idea below, then drag the notes around to organise them.</div>';
+ l.forEach(e=>{const n=card(e,true);n.style.left=(e.x||0)+'px';n.style.top=(e.y||0)+'px';n.style.setProperty('--fill',`var(--n${e.color||0})`);
+  const hd=n.querySelector('.h');let start,orig;
+  hd.onpointerdown=ev=>{hd.setPointerCapture(ev.pointerId);n.classList.add('drag');start={x:ev.clientX,y:ev.clientY};orig={x:e.x||0,y:e.y||0};
+   hd.onpointermove=m=>{e.x=Math.max(0,orig.x+m.clientX-start.x);e.y=Math.max(0,orig.y+m.clientY-start.y);n.style.left=e.x+'px';n.style.top=e.y+'px'};
+   hd.onpointerup=async()=>{hd.onpointermove=hd.onpointerup=null;n.classList.remove('drag');
+    const current=backendRecords.find(r=>r.entry_id===e.id);if(!current)return;
+    current.position_x=e.x;current.position_y=e.y;
+    if(!persistEntries()){e.x=orig.x;e.y=orig.y;render()}
+   }};
+  b.append(n)});
+ wrap.append(b);const fr=document.createElement('div');fr.className='frame';fr.append(wrap);M.append(fr)}
+applyTheme();tabs();ctx();openMedia().then(initData);
+</script>
+ </body>
+</html>
